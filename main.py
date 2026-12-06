@@ -98,17 +98,20 @@ def rank_snapshot(snapshot):
 
 
 def find_case_paths():
-    """Locate the single case file under /input and its /output target.
+    """Locate the single case file and its output target.
 
-    The grader mounts one case at /input/<id>.in; the answer goes to
-    /output/<id>.out. Explicit paths on the command line override this.
+    The grader mounts one case at /input/<id>.in (docker) or points
+    MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR at the case dirs (process
+    driver); the answer goes to /output/<id>.out. Explicit paths on the
+    command line override this.
     """
-    input_dir = "/input"
-    output_dir = "/output"
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     names = sorted(
         name for name in os.listdir(input_dir) if name.endswith(".in"))
     if len(names) != 1:
-        raise SystemExit("expected exactly one .in file under /input")
+        raise SystemExit(
+            "expected exactly one .in file under %s" % input_dir)
     case_id = names[0][:-3]
     return (os.path.join(input_dir, names[0]),
             os.path.join(output_dir, case_id + ".out"))
